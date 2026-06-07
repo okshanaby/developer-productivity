@@ -1,3 +1,37 @@
 - name: My first playbook
   hosts: localhost
   tasks:
+    - name: Installing Git and Build Dependencies
+      become: true
+      ansible.builtin.apt:
+        update_cache: true
+        pkg:
+          - git
+          - build-essential
+          - cmake
+          - gettext
+          - unzip
+          - lua5.1
+          - liblua5.1-0-dev
+
+    - name: Cloning NeoVim (GitHub)
+      ansible.builtin.git:
+        repo: "https://github.com/neovim/neovim.git"
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/personal/neovim"
+        single_branch: true
+        depth: 1
+        version: v0.10.2
+
+    - name: neovim build
+      make:
+        chdir: "{{ lookup('ansible.builtin.env', 'HOME') }}/personal/neovim"
+        params:
+          CMAKE_BUILD_TYPE: "RelWithDebInfo"
+          CMAKE_INSTALL_PREFIX: "{{ lookup('ansible.builtin.env', 'HOME') }}/.local"
+
+    - name: neovim install
+      make:
+        target: install
+        chdir: "{{ lookup('ansible.builtin.env', 'HOME') }}/personal/neovim"
+        params:
+          CMAKE_INSTALL_PREFIX: "{{ lookup('ansible.builtin.env', 'HOME') }}/.local"
